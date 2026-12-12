@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowAgent · Document Workflow Automation</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1e2739; --line: #2a3550; --text: #e6ebf5; --muted: #8d99b3;
+    --blue: #4c8dff; --green: #2fbf71; --amber: #f2a93b; --red: #ef5a5a; --violet: #9b7bff; --grey: #66728c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  header .tag { color: var(--muted); font-size: 13px; }
+  header .mode { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--panel2); color: var(--muted); }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+  button:hover { border-color: var(--blue); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.ok { background: var(--green); border-color: var(--green); color: #06210f; font-weight: 600; }
+  button.bad { background: transparent; border-color: var(--red); color: var(--red); }
+  main { padding: 18px 24px 40px; display: grid; gap: 18px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .toolbar .spacer { flex: 1; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .v { font-size: 26px; font-weight: 650; }
+  .kpi .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .kpi .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .pipeline { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+  .stage { background: var(--panel2); border-radius: 10px; padding: 10px 8px; text-align: center; position: relative; border: 1px solid transparent; transition: border-color .2s; }
+  .stage.active { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(76,141,255,.15); }
+  .stage .n { font-size: 20px; font-weight: 650; }
+  .stage .t { font-size: 12px; color: var(--muted); }
+  .stage .ms { font-size: 11px; color: var(--grey); }
+  .stage:not(:last-child)::after { content: "›"; position: absolute; right: -7px; top: 50%; transform: translateY(-50%); color: var(--grey); }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--panel2); }
+  tr.sel { background: #22304b !important; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .c-auto_approved, .c-approved, .c-published { background: rgba(47,191,113,.15); color: var(--green); }
+  .c-needs_review, .c-staged { background: rgba(242,169,59,.15); color: var(--amber); }
+  .c-archived, .c-duplicate, .c-history { background: rgba(102,114,140,.2); color: #aab4c8; }
+  .c-rejected, .c-failed { background: rgba(239,90,90,.15); color: var(--red); }
+  .c-processing, .c-queued { background: rgba(76,141,255,.15); color: var(--blue); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .bar { height: 10px; border-radius: 99px; background: var(--panel2); overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; padding: 0 0 12px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--grey); }
+  .timeline li.ok::before { background: var(--green); }
+  .timeline li.warn::before { background: var(--amber); }
+  .timeline li.retry::before { background: var(--violet); }
+  .timeline li.escalate::before, .timeline li.error::before { background: var(--red); }
+  .timeline li.skip::before { background: var(--grey); }
+  .timeline .st { font-weight: 600; text-transform: capitalize; }
+  .timeline .fb { color: var(--violet); font-size: 12px; }
+  .detail-empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  .recs input, .recs select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12px; }
+  .recs td { font-size: 12px; }
+  .issue { color: var(--amber); font-size: 11px; display: block; }
+  .issue.err { color: var(--red); }
+  .quote { font-size: 11px; color: var(--muted); font-style: italic; }
+  .reasons { background: rgba(242,169,59,.08); border: 1px solid rgba(242,169,59,.3); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 13px; }
+  .learn { color: var(--violet); font-size: 12px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  pre { white-space: pre-wrap; font-size: 12px; background: var(--bg); padding: 10px; border-radius: 8px; max-height: 220px; overflow: auto; }
+  .prio { font-weight: 700; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--violet); color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.4); max-width: 420px; z-index: 9; }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } .pipeline { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowAgent</h1>
+  <span class="tag">Agentic workflow for high-volume filings · intake → classify → extract → transform → validate → entry → approval</span>
+  <span class="mode" id="mode">…</span>
+</header>
+<main>
+  <div class="toolbar">
+    <button class="primary" onclick="post('/api/samples')">▶ Run sample batch (12 filings)</button>
+    <button onclick="post('/api/samples?batch=later')">▶ Send next quarter's filing</button>
+    <label><button onclick="document.getElementById('f').click()">⬆ Upload PDF / DOCX / image</button></label>
+    <input type="file" id="f" multiple hidden onchange="upload(this.files)">
+    <button onclick="document.getElementById('csv').click()">⬆ Import dataset CSV</button>
+    <input type="file" id="csv" accept=".csv" hidden onchange="importCsv(this.files[0])">
+    <span class="spacer"></span>
+    <a href="/api/records?format=csv"><button>⬇ Export system of record</button></a>
+    <button class="bad" onclick="if(confirm('Wipe all documents and learned feedback?')) post('/api/reset')">Reset</button>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>Live pipeline <span class="small muted" id="flight"></span></h2>
+    <div class="pipeline" id="pipeline"></div>
+    <div style="margin-top:14px" class="bar" id="outcomebar"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Documents</h2>
+      <table>
+        <thead><tr><th>#</th><th>Document</th><th>Type</th><th>Prio</th><th>Entities</th><th>Stage / outcome</th></tr></thead>
+        <tbody id="docs"></tbody>
+      </table>
+    </div>
+    <div class="card" id="detail"><div class="detail-empty">Select a document to see its audit trail, extracted records and review controls.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>What the agent has learned from analysts</h2>
+    <div id="learned" class="small"></div>
+  </section>
+</main>
+
+<script>
+const STAGES = ["intake","classify","split","extract","transform","validate","dedupe","entry","route"];
+const METRICS = ["production","sales","revenue","ore_reserves","mineral_resources","ownership_pct"];
+const DOC_TYPES = ["annual_report","quarterly_report","press_release","technical_report","ownership_notice","regulatory_filing","board_resolution","administrative_notice","meeting_calendar","other"];
+const OUT = [["auto_approved","Straight-through","var(--green)"],["archived","Noise archived","var(--grey)"],["duplicate","Duplicate","#4a5570"],["approved","Approved by analyst","#1e8f55"],["needs_review","Awaiting review","var(--amber)"],["rejected","Rejected","var(--red)"],["failed","Failed","#a33"]];
+let selected = null, lastDetail = "", lastDocs = "", driving = false;
+
+// Serverless hosting (Vercel) has no background worker: process the queue one document per request.
+async function drive() {
+  driving = true;
+  try {
+    for (let i = 0; i < 200; i++) {
+      const r = await fetch("/api/process-next", {method: "POST"});
+      if (!r.ok) break;
+      const j = await r.json();
+      refresh();
+      if (!j.queued) break;
+    }
+  } finally { driving = false; }
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = v => v == null ? "–" : (Math.abs(v) >= 1000 ? v.toLocaleString(undefined,{maximumFractionDigits:0}) : +(+v).toFixed(3));
+
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers: body ? {"Content-Type":"application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json(); refresh(); return j;
+}
+async function upload(files) {
+  const fd = new FormData(); for (const f of files) fd.append("files", f);
+  await fetch("/api/upload", {method:"POST", body: fd}); refresh();
+}
+async function importCsv(file) {
+  const fd = new FormData(); fd.append("file", file);
+  const j = await (await fetch("/api/import-csv?limit=50", {method:"POST", body: fd})).json();
+  toast(`Queued ${j.queued} rows · text: ${j.text_columns} · type label: ${j.type_label || "none"} · relevance label: ${j.relevance_label || "none"}`);
+  refresh();
+}
+
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
+}
+function kpi(l, v, s) { return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||""}</div></div>`; }
+
+async function refresh() {
+  const [s, docs] = await Promise.all([fetch("/api/stats").then(r=>r.json()), fetch("/api/documents").then(r=>r.json())]);
+  $("mode").textContent = "Agents: " + s.mode + (s.serverless ? " · serverless" : "");
+  if (s.serverless && s.in_flight && !driving) drive();
+  const pct = v => v == null ? "–" : Math.round(v*100) + "%";
+  $("kpis").innerHTML =
+    kpi("Automation rate", pct(s.automation_rate), `${s.done} processed, no human touch`) +
+    kpi("Review queue", s.review_queue, `${s.human_reviewed} reviewed by analysts`) +
+    kpi("Noise filtered", s.noise_filtered, "jobs never created") +
+    kpi("Self-corrections", s.self_corrected_docs, `${s.self_correction_success} fixed without a human`) +
+    kpi("Agent time / doc", s.avg_seconds_per_doc == null ? "–" : s.avg_seconds_per_doc + "s", s.throughput_per_hour ? `~${s.throughput_per_hour.toLocaleString()} docs/hour` : "") +
+    kpi("Analyst time saved", s.time_saved_hours + "h", s.classification_accuracy != null ? `classifier acc ${pct(s.classification_accuracy)}` : "vs 18 min manual baseline");
+
+  $("flight").textContent = s.in_flight ? `· ${s.in_flight} in flight` : "";
+  const passed = {};
+  for (const st of STAGES) passed[st] = 0;
+  $("pipeline").innerHTML = STAGES.map(st => {
+    const live = s.stages_live[st] || 0;
+    return `<div class="stage ${live ? "active" : ""}"><div class="n">${live}</div><div class="t">${st}</div><div class="ms">${s.stage_latency_ms[st] != null ? s.stage_latency_ms[st] + " ms avg" : "&nbsp;"}</div></div>`;
+  }).join("");
+  const tot = Object.values(s.decisions).reduce((a,b)=>a+b,0) || 1;
+  $("outcomebar").innerHTML = OUT.map(([k,,c]) => `<span style="width:${100*s.decisions[k]/tot}%;background:${c}"></span>`).join("");
+  $("legend").innerHTML = OUT.filter(([k]) => s.decisions[k]).map(([k,l,c]) => `<span><i style="background:${c}"></i>${l}: ${s.decisions[k]}</span>`).join("") || "<span>No documents yet - run the sample batch.</span>";
+
+  const docSig = JSON.stringify([selected, docs]);
+  if (docSig !== lastDocs) { lastDocs = docSig; $("docs").innerHTML = docs.map(d => {
+    const out = d.status === "done" ? `<span class="chip c-${d.decision}">${(d.decision||"").replace("_"," ")}</span>` : `<span class="chip c-processing">${d.stage}…</span>`;
+    return `<tr class="${d.id === selected ? "sel" : ""}" onclick="select(${d.id})">
+      <td class="muted">${d.id}</td>
+      <td>${esc(d.filename)}${d.retries ? ` <span class="learn" title="self-corrections">↻${d.retries}</span>` : ""}${d.human_touched ? ` <span class="small muted">👤</span>` : ""}</td>
+      <td class="small">${esc((d.doc_type||"").replace(/_/g," "))}</td>
+      <td class="prio">${d.priority ?? ""}</td>
+      <td class="small">${(d.entities||[]).length || ""}</td>
+      <td>${out}</td></tr>`;
+  }).join(""); }
+
+  const al = Object.entries(s.learned_aliases);
+  $("learned").innerHTML = (al.length ? al.map(([k,v]) => `<span class="chip c-processing" style="margin-right:6px">“${esc(k)}” → ${v}</span>`).join("") : `<span class="muted">Nothing yet. Correct a field or a classification in the review panel and the agents reuse it on later documents.</span>`)
+    + `<div class="muted" style="margin-top:6px">${s.feedback_items} feedback item(s) stored as few-shot examples · records: ${Object.entries(s.records).map(([k,v])=>`${k} ${v}`).join(" · ")}</div>`;
+
+  if (selected) loadDetail(selected);
+}
+
+async function select(id) { selected = id; lastDetail = ""; refresh(); }
+
+async function loadDetail(id) {
+  const d = await fetch(`/api/documents/${id}`).then(r=>r.json());
+  const sig = JSON.stringify([d.status, d.decision, d.events.length, d.records.map(r=>r.status)]);
+  if (sig === lastDetail) return; lastDetail = sig;
+  const review = d.decision === "needs_review";
+  const recRows = d.records.map(r => {
+    const iss = [...(r.issues?.errors||[]).map(i=>`<span class="issue err">✖ ${esc(i.msg)}</span>`), ...(r.issues?.warnings||[]).map(i=>`<span class="issue">⚠ ${esc(i.msg)}</span>`)].join("");
+    if (review && r.status === "staged") {
+      return `<tr data-id="${r.id}">
+        <td>${esc(r.entity)}</td>
+        <td><select data-k="metric">${[...new Set([r.metric, ...METRICS])].map(m=>`<option ${m===r.metric?"selected":""}>${esc(m)}</option>`).join("")}</select></td>
+        <td><input data-k="commodity" value="${esc(r.commodity||"")}"></td>
+        <td><input data-k="period" value="${esc(r.period||"")}" style="width:70px"></td>
+        <td><input data-k="value" value="${r.value ?? ""}" style="width:90px"></td>
+        <td><input data-k="unit" value="${esc(r.unit||"")}" style="width:55px"></td>
+        <td><input type="checkbox" data-k="reject" title="reject this record"></td></tr>
+        <tr><td colspan="7"><span class="quote">“${esc(r.source_quote)}”</span> <span class="small muted">raw: ${esc(r.raw_value)} ${esc(r.raw_unit||"")} · conf ${(+r.confidence).toFixed(2)}</span>${iss}</td></tr>`;
+    }
+    return `<tr><td>${esc(r.entity)}</td><td>${esc(r.metric)}</td><td>${esc(r.commodity||"")}</td><td>${esc(r.period||"")}</td>
+      <td>${fmt(r.value)}</td><td>${esc(r.unit||"")}</td><td><span class="chip c-${r.status}">${r.status}</span></td></tr>
+      <tr><td colspan="7"><span class="quote">“${esc(r.source_quote)}”</span> <span class="small muted">raw: ${esc(r.raw_value)} ${esc(r.raw_unit||"")} · conf ${(+r.confidence).toFixed(2)}</span>${iss}</td></tr>`;
+  }).join("");
+
+  $("detail").innerHTML = `
+    <h2>#${d.id} · ${esc(d.filename)}</h2>
+    <div>${d.status === "done" ? `<span class="chip c-${d.decision}">${(d.decision||"").replace("_"," ")}</span>` : `<span class="chip c-processing">${d.stage}…</span>`}
+      <span class="small muted">&nbsp;${esc((d.doc_type||"").replace(/_/g," "))} · conf ${d.class_conf ?? "–"} · priority ${d.priority ?? "–"} · ${(d.entities||[]).map(esc).join(", ")}</span></div>
+    ${(d.reasons||[]).length ? `<div class="reasons">${d.reasons.map(esc).join("<br>")}</div>` : ""}
+    <h2 style="margin-top:14px">Audit trail</h2>
+    <ul class="timeline">${d.events.map(e => `<li class="${e.status}"><span class="st">${e.stage}</span> <span class="small muted">${e.ms} ms</span><br><span class="small">${esc(e.message)}</span>
+      ${e.detail?.feedback?.length && e.status === "retry" ? `<div class="fb">↻ feedback to extractor: ${e.detail.feedback.map(esc).join(" | ")}</div>` : ""}
+      ${e.detail?.conversions?.length ? `<div class="small muted">${e.detail.conversions.map(esc).join(" · ")}</div>` : ""}
+      ${e.detail?.reasoning ? `<div class="small muted">${esc(e.detail.reasoning)}</div>` : ""}</li>`).join("")}</ul>
+    ${d.records.length ? `<h2>Extracted records</h2><table class="recs"><thead><tr><th>Entity</th><th>Metric</th><th>Commodity</th><th>Period</th><th>Value</th><th>Unit</th><th>${review ? "Reject" : "Status"}</th></tr></thead><tbody>${recRows}</tbody></table>` : ""}
+    ${review ? `<h2 style="margin-top:14px">Analyst review</h2>
+      <div class="toolbar"><span class="small muted">Classification:</span>
+        <select id="rv-type">${DOC_TYPES.map(t=>`<option ${t===d.doc_type?"selected":""}>${t}</option>`).join("")}</select>
+        <span class="spacer"></span>
+        <button class="bad" onclick="submitReview(${d.id},'reject')">Reject</button>
+        <button class="ok" onclick="submitReview(${d.id},'approve')">Approve with corrections</button></div>
+      <div class="learn" style="margin-top:6px">Corrections are learned: a fixed metric name becomes an alias; a fixed type becomes a classifier example.</div>` : ""}
+    <details style="margin-top:12px"><summary>Document text</summary><pre>${esc(d.text)}</pre></details>
+    <div style="margin-top:8px"><button onclick="post('/api/reprocess/${d.id}')">↻ Reprocess with current knowledge</button></div>`;
+}
+
+async function submitReview(id, action) {
+  const records = [...document.querySelectorAll(".recs tr[data-id]")].map(tr => {
+    const o = {id: +tr.dataset.id};
+    tr.querySelectorAll("[data-k]").forEach(el => {
+      const k = el.dataset.k;
+      if (k === "reject") o.reject = el.checked;
+      else if (k === "value") o.value = el.value === "" ? null : +el.value;
+      else o[k] = el.value || null;
+    });
+    return o;
+  });
+  const res = await post(`/api/documents/${id}/review`, {action, doc_type: $("rv-type").value, records});
+  lastDetail = "";
+  toast(`Document ${res.decision}` + (res.learned?.length ? ` · learned: ${res.learned.join("; ")}` : ""));
+}
+
+refresh();
+setInterval(refresh, 1200);
+</script>
+</body>
+</html>

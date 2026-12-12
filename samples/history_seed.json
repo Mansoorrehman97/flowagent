@@ -1,0 +1,7 @@
+[
+  {"entity": "Karoo Nickel Ltd", "metric": "production", "commodity": "nickel", "period": "2026Q2", "value": 19800, "unit": "t"},
+  {"entity": "Redstone Lithium Ltd", "metric": "production", "commodity": "spodumene", "period": "2026Q2", "value": 109000, "unit": "t"},
+  {"entity": "Aurora Gold Corp", "metric": "production", "commodity": "gold", "period": "2026Q2", "value": 131000, "unit": "oz"},
+  {"entity": "Ridgeback Copper Ltd", "metric": "production", "commodity": "copper", "period": "2026Q2", "value": 12300, "unit": "t"},
+  {"entity": "Ridgeback Copper Ltd", "metric": "sales", "commodity": "copper", "period": "2026Q2", "value": 11900, "unit": "t"}
+]

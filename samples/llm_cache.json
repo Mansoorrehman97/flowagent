@@ -1,0 +1,140 @@
+[
+{
+"key": "2f4d3a752112ffc7d191ae1f5b5d3dc41cc4928b9a7d207b285586512fa5149b",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"quarterly_report\",\n  \"relevant\": true,\n  \"priority\": 4,\n  \"confidence\": 1.0,\n  \"entities\": [\n    \"Karoo Nickel Ltd\"\n  ],\n  \"reasoning\": \"The document is a quarterly activities report containing processable quantitative data on nickel production, sales, and revenue for Karoo Nickel Ltd.\"\n}",
+"created_at": 1797050690.066266
+},
+{
+"key": "73aa050e6a45fff02788f620189cb95f9f7831c9a347c412df93cba13a0121ff",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"records\": [{\"entity\": \"Karoo Nickel Ltd\", \"metric\": \"production\", \"commodity\": \"nickel\", \"value\": \"21.4\", \"unit\": \"kt\", \"currency\": null, \"period\": \"September 2026 quarter\", \"source_quote\": \"Karoo Nickel Ltd reported nickel production of 21.4 kt for the September 2026 quarter, up from 19.8 kt in the June quarter.\", \"confidence\": 1.0, \"notes\": null}, {\"entity\": \"Karoo Nickel Ltd\", \"metric\": \"sales\", \"commodity\": \"nickel\", \"value\": \"20.9\", \"unit\": \"kt\", \"currency\": null, \"period\": \"Q3 2026\", \"source_quote\": \"Nickel sales of 20.9 kt were recorded in Q3 2026 as shipments to the Kwinana refinery resumed.\", \"confidence\": 1.0, \"notes\": null}, {\"entity\": \"Karoo Nickel Ltd\", \"metric\": \"revenue\", \"commodity\": null, \"value\": \"412\", \"unit\": \"million\", \"currency\": \"USD\", \"period\": \"Q3 2026\", \"source_quote\": \"Revenue for Q3 2026 was US$412 million, reflecting higher realised prices.\", \"confidence\": 1.0, \"notes\": null}], \"notes\": null}",
+"created_at": 1797050691.4236572
+},
+{
+"key": "c84ca450565d4917a398856af0347eeb93e10e1930fb9febd9ca49d0badac273",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"doc_type\": \"quarterly_report\", \"relevant\": true, \"priority\": 4, \"confidence\": 1.0, \"entities\": [\"Redstone Lithium Ltd\"], \"reasoning\": \"The document contains quantitative quarterly production, sales, and revenue data for Redstone Lithium Ltd.\"}",
+"created_at": 1797050692.1093152
+},
+{
+"key": "8f391386f32fe0a72191bd8eadfa5e1d2c9379c000829ea9b686a02a9be0cda4",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Redstone Lithium Ltd\",\n      \"metric\": \"production\",\n      \"commodity\": \"spodumene concentrate\",\n      \"value\": \"118,500\",\n      \"unit\": \"tonnes\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Redstone Lithium Ltd produced spodumene concentrate production of 118,500 tonnes in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Redstone Lithium Ltd\",\n      \"metric\": \"sales\",\n      \"commodity\": \"spodumene\",\n      \"value\": \"112,000\",\n      \"unit\": \"tonnes\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Spodumene sales of 112,000 tonnes were shipped to offtake partners in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Redstone Lithium Ltd\",\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"186\",\n      \"unit\": \"million\",\n      \"currency\": \"AUD\",\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Sales revenue for Q3 2026 was A$186 million at an average realised price of A$1,660/t.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050693.4243197
+},
+{
+"key": "1409e2be6254767e699e27ba90a9bf646a301e1be3bcccb73e3954de32d07a4b",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"press_release\",\n  \"relevant\": true,\n  \"priority\": 4,\n  \"confidence\": 1.0,\n  \"entities\": [\n    \"Aurora Gold Corp\"\n  ],\n  \"reasoning\": \"The document is a press release containing processable quantitative production, sales, and revenue data for the company.\"\n}",
+"created_at": 1797050694.0897708
+},
+{
+"key": "d738c8bab46106ae584abcf0ead5206ff9c8a299def641a48d2518fe55d6dfcb",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Aurora Gold Corp\",\n      \"metric\": \"production\",\n      \"commodity\": \"gold\",\n      \"value\": \"142\",\n      \"unit\": \"koz\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Aurora Gold Corp announces record gold production of 142 koz for Q3 2026, driven by higher grades at the Pine Creek pit.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Aurora Gold Corp\",\n      \"metric\": \"sales\",\n      \"commodity\": \"gold\",\n      \"value\": \"139.5\",\n      \"unit\": \"koz\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Gold sales of 139.5 koz were completed in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Aurora Gold Corp\",\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"364\",\n      \"unit\": \"million\",\n      \"currency\": \"USD\",\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Revenue reached US$364 million in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050695.1713269
+},
+{
+"key": "49d3f8087b2fb462607a62558c8177d76b2089e9aceb9932c980ac1b8dd6c940",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"board_resolution\",\n  \"relevant\": false,\n  \"priority\": 1,\n  \"confidence\": 1.0,\n  \"entities\": [],\n  \"reasoning\": \"The document is a board resolution regarding administrative matters such as a lease renewal and meeting dates, containing no processable quantitative commodities data.\"\n}",
+"created_at": 1797050695.9684284
+},
+{
+"key": "a26ed5bcd4b4321844b376d4138afd22fac603066d9848415f59c78330ef7267",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"doc_type\": \"meeting_calendar\", \"relevant\": false, \"priority\": 1, \"confidence\": 1.0, \"entities\": [\"Aurora Gold Corp\"], \"reasoning\": \"The document is a corporate calendar detailing meeting dates and administrative deadlines without containing any processable quantitative commodities data.\"}",
+"created_at": 1797050696.6333613
+},
+{
+"key": "05503a016a3553ff4f71df55808fa2d7a32046cb2162cd8469e23ce9e3f9fe6d",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"ownership_notice\",\n  \"relevant\": true,\n  \"priority\": 5,\n  \"confidence\": 1.0,\n  \"entities\": [\n    \"Redstone Lithium Ltd\",\n    \"Pacific Battery Metals Holdings\"\n  ],\n  \"reasoning\": \"The filing reports a significant change in substantial ownership interest, which is market-moving and contains processable equity data.\"\n}",
+"created_at": 1797050697.3098054
+},
+{
+"key": "a46b846e54f7256459d7552db4798e41b411bd747ccefde4b508cc85a196cd3f",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Redstone Lithium Ltd\",\n      \"metric\": \"ownership_pct\",\n      \"commodity\": \"lithium\",\n      \"value\": \"14.6\",\n      \"unit\": \"%\",\n      \"currency\": null,\n      \"period\": \"Q4 2026\",\n      \"source_quote\": \"Following on-market purchases completed in Q4 2026, Pacific Battery Metals Holdings now has a relevant interest of 14.6% in Redstone Lithium Ltd, up from 9.8%.\",\n      \"confidence\": 0.95,\n      \"notes\": \"Holder is Pacific Battery Metals Holdings\"\n    }\n  ],\n  \"notes\": \"\"\n}",
+"created_at": 1797050698.0983093
+},
+{
+"key": "9de81722a6e22e0f412547d9971f29ce92a1e1fbed7cc9d0a812e5b5e8c80ce8",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"technical_report\",\n  \"relevant\": true,\n  \"priority\": 4,\n  \"confidence\": 0.95,\n  \"entities\": [\n    \"Tronvale Mineral Sands Ltd\"\n  ],\n  \"reasoning\": \"The document provides official annual Ore Reserve and Mineral Resource figures which are critical quantitative data for commodities analysis.\"\n}",
+"created_at": 1797050698.8261502
+},
+{
+"key": "ca31e4708eb2408ce6a12e501ef4580c9c59e2c2b0f1057e453a4a583bee21ed",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"records\": [{\"entity\": \"Tronvale Mineral Sands Ltd\", \"metric\": \"ore_reserves\", \"commodity\": \"heavy mineral\", \"value\": \"412\", \"unit\": \"Mt\", \"currency\": null, \"period\": \"FY2026\", \"source_quote\": \"Tronvale Mineral Sands Ltd reports an Ore Reserve of 412 Mt at 4.1% heavy mineral for FY2026.\", \"confidence\": 1.0, \"notes\": null}, {\"entity\": \"Tronvale Mineral Sands Ltd\", \"metric\": \"mineral_resources\", \"commodity\": \"zircon\", \"value\": \"1.2\", \"unit\": \"billion tonnes\", \"currency\": null, \"period\": \"FY2026\", \"source_quote\": \"The Mineral Resource for zircon-bearing sands stands at 1.2 billion tonnes for FY2026.\", \"confidence\": 1.0, \"notes\": null}], \"notes\": null}",
+"created_at": 1797050699.9761217
+},
+{
+"key": "5dfd134619883e5a1e2af67e01c13951738d84d5a5757018acd18ab50e1b71a8",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"doc_type\": \"annual_report\", \"relevant\": true, \"priority\": 4, \"confidence\": 1.0, \"entities\": [\"Meridian Metals Holdings\", \"Ridgeback Copper Ltd\", \"Silverleaf Cobalt Ltd\"], \"reasoning\": \"The document is an annual report containing comprehensive production and revenue figures for the parent company and its operating subsidiaries.\"}",
+"created_at": 1797050700.6964638
+},
+{
+"key": "a5d6c14c05677bb733bf318cb579fb7b44bb2a8b0c84845d71c8bcdd006772b6",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Ridgeback Copper Ltd\",\n      \"metric\": \"production\",\n      \"commodity\": \"copper\",\n      \"value\": \"48.2\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"FY2026\",\n      \"source_quote\": \"Ridgeback Copper Ltd achieved copper production of 48.2 kt in FY2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Ridgeback Copper Ltd\",\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"455\",\n      \"unit\": \"million\",\n      \"currency\": \"USD\",\n      \"period\": \"FY2026\",\n      \"source_quote\": \"Ridgeback Copper Ltd revenue was US$455 million in FY2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Silverleaf Cobalt Ltd\",\n      \"metric\": \"production\",\n      \"commodity\": \"cobalt\",\n      \"value\": \"3,150\",\n      \"unit\": \"tonnes\",\n      \"currency\": null,\n      \"period\": \"FY2026\",\n      \"source_quote\": \"Silverleaf Cobalt Ltd recorded cobalt production of 3,150 tonnes in FY2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Silverleaf Cobalt Ltd\",\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"96\",\n      \"unit\": \"million\",\n      \"currency\": \"USD\",\n      \"period\": \"FY2026\",\n      \"source_quote\": \"Silverleaf Cobalt Ltd revenue was US$96 million in FY2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050704.3980453
+},
+{
+"key": "3d9dfa6ba5c8019d16ab1f31793f6a1856ee0d6c4297c70f0b7aae6d74ae3ea7",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"quarterly_report\",\n  \"relevant\": true,\n  \"priority\": 3,\n  \"confidence\": 0.95,\n  \"entities\": [\n    \"Aurora Gold Corp\"\n  ],\n  \"reasoning\": \"The document provides quarterly operational production figures for silver which are processable quantitative data.\"\n}",
+"created_at": 1797050705.2389057
+},
+{
+"key": "c400946c7eac31f9278a45edf16784d2cdb6bdc939043353570a46719377c524",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"records\": [{\"entity\": \"Aurora Gold Corp\", \"metric\": \"production\", \"commodity\": \"silver\", \"value\": \"410\", \"unit\": \"koz\", \"currency\": null, \"period\": \"Q3 2026\", \"source_quote\": \"Aurora Gold Corp confirms silver production of 410 koz from the Pine Creek operation.\", \"confidence\": 1.0, \"notes\": \"Pine Creek operation\"}], \"notes\": null}",
+"created_at": 1797050760.7933266
+},
+{
+"key": "d9d13826c6c6c78acf17ce4e20a7f3e895024cd0ef8091783e8c51d80c634706",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"quarterly_report\",\n  \"relevant\": true,\n  \"priority\": 3,\n  \"confidence\": 1.0,\n  \"entities\": [\n    \"Karoo Nickel Ltd\"\n  ],\n  \"reasoning\": \"The document is a quarterly activities report containing processable quantitative data such as production, sales, and revenue figures for Karoo Nickel Ltd.\"\n}",
+"created_at": 1797050762.2498562
+},
+{
+"key": "05933503dcedb426d5565eebe505a6410632884bc1469214bbf564a5afa01038",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Karoo Nickel Ltd\",\n      \"metric\": \"production\",\n      \"commodity\": \"nickel\",\n      \"value\": \"21.4\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"September 2026 quarter\",\n      \"source_quote\": \"Karoo Nickel Ltd reported nickel production of 21.4 kt for the September 2026 quarter, up from 19.8 kt in the June quarter.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Karoo Nickel Ltd\",\n      \"metric\": \"sales\",\n      \"commodity\": \"nickel\",\n      \"value\": \"20.9\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Nickel sales of 20.9 kt were recorded in Q3 2026 as shipments to the Kwinana refinery resumed.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Karoo Nickel Ltd\",\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"412\",\n      \"unit\": \"million\",\n      \"currency\": \"USD\",\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Revenue for Q3 2026 was US$412 million, reflecting higher realised prices.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050763.526103
+},
+{
+"key": "8759face6cff522c5efe247320c75b9f416ee3c7069f2631dbe75d6323cf5aaa",
+"model": "gemini-3.5-flash-lite",
+"response": "{\"doc_type\": \"quarterly_report\", \"relevant\": true, \"priority\": 3, \"confidence\": 1.0, \"entities\": [\"Ridgeback Copper Ltd\"], \"reasoning\": \"The document is a quarterly report containing quantitative production and sales data for Ridgeback Copper Ltd.\"}",
+"created_at": 1797050764.4338288
+},
+{
+"key": "6d737b138d949c5b22a9be0a7594746c0f972d912cf0c89259f26d7515ec5b37",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Ridgeback Copper Ltd\",\n      \"metric\": \"production\",\n      \"commodity\": \"copper\",\n      \"value\": \"121\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Ridgeback Copper Ltd achieved copper production of 121 kt in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    },\n    {\n      \"entity\": \"Ridgeback Copper Ltd\",\n      \"metric\": \"sales\",\n      \"commodity\": \"copper\",\n      \"value\": \"11.6\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Copper sales of 11.6 kt were delivered in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050765.4280508
+},
+{
+"key": "4aef36a7bebd2eca5b673f612c08ffc5d0aaf9c22e559da488878eb33d73b4f7",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"doc_type\": \"quarterly_report\",\n  \"relevant\": true,\n  \"priority\": 3,\n  \"confidence\": 1.0,\n  \"entities\": [\n    \"Westfield Zinc Ltd\"\n  ],\n  \"reasoning\": \"The document is a quarterly report containing processable quantitative data on production and revenue for Westfield Zinc Ltd.\"\n}",
+"created_at": 1797050766.655032
+},
+{
+"key": "88739f2cb55ed923134ca2c66eaee7ecb31382c857df74f8fea32f25501accf0",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"entity\": \"Westfield Zinc Ltd\",\n      \"metric\": \"PMC\",\n      \"commodity\": \"zinc\",\n      \"value\": \"36.2\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Westfield Zinc Ltd delivered PMC of 36.2 kt zinc in Q3 2026 (PMC as defined in the 2024 Kalgoorlie offtake agreement).\",\n      \"confidence\": 1.0,\n      \"notes\": \"PMC as defined in the 2024 Kalgoorlie offtake agreement\"\n    },\n    {\n      \"entity\": \"Westfield Zinc Ltd\",\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"88\",\n      \"unit\": \"million\",\n      \"currency\": \"USD\",\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Westfield Zinc Ltd revenue was US$88 million in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050767.6794052
+},
+{
+"key": "de0abaaf7ca6c25e08bb5d9367c7c00489aea7f0f6bcc4bec4d4a6c907d124ed",
+"model": "gemini-3.5-flash-lite",
+"response": "{\n  \"records\": [\n    {\n      \"metric\": \"production\",\n      \"commodity\": \"zinc\",\n      \"value\": \"36.2\",\n      \"unit\": \"kt\",\n      \"currency\": null,\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Westfield Zinc Ltd delivered PMC of 36.2 kt zinc in Q3 2026 (PMC as defined in the 2024 Kalgoorlie offtake agreement).\",\n      \"confidence\": 0.9,\n      \"notes\": \"PMC as defined in the 2024 Kalgoorlie offtake agreement\"\n    },\n    {\n      \"metric\": \"revenue\",\n      \"commodity\": null,\n      \"value\": \"88\",\n      \"unit\": \"million\",\n      \"currency\": \"USD\",\n      \"period\": \"Q3 2026\",\n      \"source_quote\": \"Westfield Zinc Ltd revenue was US$88 million in Q3 2026.\",\n      \"confidence\": 1.0,\n      \"notes\": null\n    }\n  ],\n  \"notes\": null\n}",
+"created_at": 1797050768.6565561
+}
+]
