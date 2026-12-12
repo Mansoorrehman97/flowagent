@@ -58,10 +58,11 @@ On demo day, Cloud Run + Vertex AI (paid from the $5 credits) avoids the free-ti
 
 Live at **https://ps13-flowagent.vercel.app**. Vercel's FastAPI preset serves `app/main.py` directly (no `vercel.json` needed), and every push to `main` redeploys it. Vercel functions have no background worker, so in serverless mode the dashboard drives the queue: it calls `POST /api/process-next`, and each call processes one document within the request. Set `GEMINI_API_KEY` in the Vercel project's Environment Variables. Without it, the hosted app runs the offline agents.
 
-Limits of the Vercel MVP:
-- State lives in SQLite under `/tmp` on one function instance. A cold start (after idle time, or a new deploy) begins with an empty dashboard. Just click **Run sample batch** again.
-- `samples/llm_cache.json` ships the Gemini responses for the sample filings, so the hosted sample demo costs no quota. New uploads use your key's live quota.
-- For durable state, use the Cloud Run + Firestore/BigQuery path below. Judges score GCP usage, so mention it in the pitch.
+**Storage:** a Neon Postgres database (Vercel Marketplace, free plan) provides `DATABASE_URL`, and `app/store.py` uses it automatically, so every serverless instance shares one state. The queue hands out each document once (`FOR UPDATE SKIP LOCKED`). Without `DATABASE_URL`, the app falls back to SQLite (local runs, single containers).
+
+- `samples/llm_cache.json` ships the Gemini responses for the sample filings, and they are loaded into the shared cache. With a key set, the sample demo costs no quota.
+- Uploads are parsed at upload time, so no instance depends on another instance's `/tmp`.
+- Local dev against Neon: `npx vercel env pull` writes `.env.local` (gitignored).
 
 ## Deploy to Cloud Run (Vertex AI Gemini, no API key in the container)
 
