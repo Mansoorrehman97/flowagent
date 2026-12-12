@@ -16,7 +16,7 @@ and keeps an audit trail of every step. A filing only goes to a human when the a
 |---|---|
 | Working product + live URL | https://ps13-flowagent.vercel.app |
 | GitHub repo with complete source | this repository |
-| Google Stitch design | `docs/stitch/` (screenshot) · link: _add Stitch project link_ |
+| Google Stitch design | [docs/stitch/](docs/stitch/README.md) (screenshots) · [Stitch project](https://stitch.google.com/projects/2884804994647840230) |
 | Google AI Studio / Antigravity evidence | [Google technologies](#google-technologies-used) · `docs/evidence/` |
 | 2–3 min demo video | [video/FlowAgent-Demo-Video.mp4](video/FlowAgent-Demo-Video.mp4) (2:47) |
 | LinkedIn announcement | _add LinkedIn post URL_ |
