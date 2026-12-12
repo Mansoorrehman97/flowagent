@@ -7,3 +7,6 @@ __pycache__/
 
 .vercel
 .env*
+video/build/
+video/shots/
+video/edge-profile/
