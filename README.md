@@ -2,6 +2,9 @@
 
 BuilderSpace 2026 / DevFest Islamabad. Problem statement PS-13 from S&P Global.
 
+**Live demo:** https://ps13-flowagent.vercel.app (click **Run sample batch**)
+**Stack:** Python · FastAPI · Gemini (google-genai, AI Studio or Vertex AI) · Neon Postgres / SQLite · vanilla-JS dashboard · Vercel / Cloud Run
+
 FlowAgent takes in company filings (annual and quarterly reports, press releases, technical reports, ownership notices). It runs them through
 **intake → classify → split entities → extract → transform → validate → dedupe → system entry → approval routing**,
 and keeps an audit trail of every step. A filing only goes to a human when the agent can't settle a problem on its own.
@@ -22,7 +25,7 @@ and keeps an audit trail of every step. A filing only goes to a human when the a
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-$env:GEMINI_API_KEY = "<AI Studio key>"   # omit to run with offline heuristic agents
+copy .env.example .env      # then put your AI Studio key after GEMINI_API_KEY= (optional)
 .venv\Scripts\python -m uvicorn app.main:app --port 8080
 ```
 Open http://localhost:8080 and click **Run sample batch**.
@@ -44,11 +47,11 @@ Without a key, every agent falls back to an offline heuristic twin, so the demo 
 ## Gemini free-tier quota
 
 The free tier allows only about **20 requests per model per day**. FlowAgent makes about 2 calls per filing: classify + entities in one call, and all entities extracted in one call, with extra calls only for self-correction retries. The app also:
-- **caches every response** (SQLite `llm_cache`, which survives **Reset**), so rehearsing the demo on the same files costs no quota;
+- **caches every response** (the `llm_cache` table, which survives **Reset**), so rehearsing the demo on the same files costs no quota;
 - **moves to the next model** in `GEMINI_MODELS` when one model's daily quota runs out (each model has its own quota);
 - **falls back to the offline agents** if every model is exhausted. The audit trail says so.
 
-On demo day, Cloud Run + Vertex AI (paid from the $5 credits) avoids the free-tier limits entirely.
+For heavier use, a paid AI Studio key or Vertex AI (see the Cloud Run section) removes the free-tier limits.
 
 ## The organisers' datasets
 
@@ -56,7 +59,7 @@ On demo day, Cloud Run + Vertex AI (paid from the $5 credits) avoids the free-ti
 
 ## Hosted on Vercel
 
-Live at **https://ps13-flowagent.vercel.app**. Vercel's FastAPI preset serves `app/main.py` directly (no `vercel.json` needed), and every push to `main` redeploys it. Vercel functions have no background worker, so in serverless mode the dashboard drives the queue: it calls `POST /api/process-next`, and each call processes one document within the request. Set `GEMINI_API_KEY` in the Vercel project's Environment Variables. Without it, the hosted app runs the offline agents.
+Live at **https://ps13-flowagent.vercel.app**. Vercel's FastAPI preset serves `app/main.py` directly (no `vercel.json` needed), and every push to `main` redeploys it. Vercel functions have no background worker, so in serverless mode the dashboard drives the queue: it calls `POST /api/process-next`, and each call processes one document within the request. `GEMINI_API_KEY` is set as a Secret in the Vercel project's Environment Variables (Production). Without it, the hosted app runs the offline agents.
 
 **Storage:** a Neon Postgres database (Vercel Marketplace, free plan) provides `DATABASE_URL`, and `app/store.py` uses it automatically, so every serverless instance shares one state. The queue hands out each document once (`FOR UPDATE SKIP LOCKED`). Without `DATABASE_URL`, the app falls back to SQLite (local runs, single containers).
 
@@ -72,9 +75,7 @@ gcloud run deploy flowagent --source . --region us-central1 --allow-unauthentica
   --set-env-vars GOOGLE_GENAI_USE_VERTEXAI=true,GOOGLE_CLOUD_PROJECT=<project>,GOOGLE_CLOUD_LOCATION=us-central1 `
   --min-instances 1 --max-instances 1
 ```
-`--max-instances 1` is there because the MVP keeps state in SQLite inside the container. Event-driven intake: a GCS bucket notification goes to a Pub/Sub topic, which pushes to `https://<url>/pubsub/push`.
-
-**$5 credits:** they expire 1 hour after redemption if unused, so redeem only when you are ready to deploy.
+`--max-instances 1` keeps state in the container's SQLite. To scale out, set `DATABASE_URL` to a Postgres database instead. Event-driven intake: a GCS bucket notification goes to a Pub/Sub topic, which pushes to `https://<url>/pubsub/push`.
 
 ## Production path (for the scalability question)
 
@@ -82,7 +83,7 @@ gcloud run deploy flowagent --source . --region us-central1 --allow-unauthentica
 |---|---|
 | In-process queue | Pub/Sub topic per stage, Cloud Run workers that autoscale |
 | Supervisor loop | Cloud Workflows (or ADK / LangGraph) with the same stage contracts |
-| SQLite | Firestore (document state + audit), BigQuery (system of record + analytics) |
+| Neon Postgres / SQLite | Firestore (document state + audit), BigQuery (system of record + analytics) |
 | pypdf / Gemini OCR | Document AI Layout Parser for scanned tables, Gemini for reasoning |
 | Alias table + few-shot | Same, plus periodic eval set and Vertex AI fine-tuning of the classifier |
 
@@ -92,7 +93,8 @@ gcloud run deploy flowagent --source . --region us-central1 --allow-unauthentica
 app/agents.py        stage agents (Gemini + heuristic twins) and deterministic tools
 app/orchestrator.py  supervisor: routing, self-correction loop, escalation, audit events
 app/main.py          FastAPI: upload, Pub/Sub push, CSV import, review/feedback, stats
-app/store.py         SQLite persistence
+app/store.py         persistence: Postgres when DATABASE_URL is set (Neon), else SQLite
 static/index.html    dashboard
-samples/             12 synthetic filings + history seed (+ later/ for the learning demo)
+samples/             12 synthetic filings, history seed, bundled Gemini cache (+ later/ for the learning demo)
+.env.example         template for your local GEMINI_API_KEY (.env and .env.local are gitignored)
 ```
