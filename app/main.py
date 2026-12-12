@@ -69,7 +69,10 @@ async def upload(files: list[UploadFile] = File(...)):
     for f in files:
         dest = Path(config.UPLOAD_DIR) / f"{uuid.uuid4().hex[:8]}_{Path(f.filename).name}"
         dest.write_bytes(await f.read())
-        ids.append(_new_doc(f.filename, "upload", path=str(dest)))
+        # parse now so the text lives in the shared database (another serverless instance may process it)
+        text, method = agents.parse_file(str(dest), f.filename)
+        dest.unlink(missing_ok=True)
+        ids.append(_new_doc(f.filename, f"upload ({method})", text=text))
     return {"queued": ids}
 
 
@@ -174,6 +177,7 @@ def stats():
         "mode": f"gemini ({llm.last_model or config.GEMINI_MODEL})" if config.USE_LLM else "offline heuristics",
         "models": llm.status() if config.USE_LLM else {},
         "serverless": config.SERVERLESS,
+        "storage": store.backend(),
         "total": len(docs), "done": len(done),
         "in_flight": sum(1 for d in docs if d["status"] != "done"),
         "stages_live": {s: sum(1 for d in docs if d["status"] == "processing" and d["stage"] == s) for s in orchestrator.STAGES},
@@ -237,8 +241,7 @@ def review(doc_id: int, body: Review):
             continue
         changes = {k: v for k, v in fix.model_dump(exclude={"id", "reject"}).items() if v not in (None, "")}
         if fix.metric and fix.metric in agents.METRICS and rec["raw_metric"] and agents.map_metric(rec["raw_metric"]) != fix.metric:
-            store.ex("INSERT OR REPLACE INTO aliases (raw, standard, created_at) VALUES (?, ?, ?)",
-                     (rec["raw_metric"].lower(), fix.metric, t))
+            store.upsert("aliases", "raw", raw=rec["raw_metric"].lower(), standard=fix.metric, created_at=t)
             learned.append(f'alias "{rec["raw_metric"]}" -> {fix.metric}')
         if changes:
             store.insert("feedback", kind="field",

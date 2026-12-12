@@ -19,7 +19,6 @@ _exhausted = {}  # model -> unix time when its quota resets
 _lock = threading.Lock()
 last_model = None  # model that served the most recent call (shown in the audit trail)
 
-store.ex("CREATE TABLE IF NOT EXISTS llm_cache (key TEXT PRIMARY KEY, model TEXT, response TEXT, created_at REAL)")
 
 
 def _get():
@@ -61,8 +60,8 @@ def _call(build_contents, want_json, cache_key):
                 with _lock:  # one request at a time keeps us under per-minute limits
                     resp = _get().models.generate_content(model=model, contents=build_contents(), config=cfg)
                 out = json.loads(resp.text) if want_json else (resp.text or "")
-                store.ex("INSERT OR REPLACE INTO llm_cache VALUES (?, ?, ?, ?)",
-                         (cache_key, model, resp.text or "", time.time()))
+                store.upsert("llm_cache", "key", key=cache_key, model=model, response=resp.text or "",
+                             created_at=time.time())
                 last_model = model
                 return out
             except json.JSONDecodeError as e:
@@ -106,7 +105,8 @@ def seed_cache(path):
     import os
     if os.path.exists(path) and not store.one("SELECT key FROM llm_cache LIMIT 1"):
         for r in json.load(open(path, encoding="utf-8")):
-            store.ex("INSERT OR IGNORE INTO llm_cache VALUES (?, ?, ?, ?)", (r["key"], r["model"], r["response"], r["created_at"]))
+            store.insert_ignore("llm_cache", "key", key=r["key"], model=r["model"], response=r["response"],
+                                created_at=r["created_at"])
 
 
 def status():

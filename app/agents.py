@@ -540,7 +540,7 @@ def validate(std, text, entity):
     if std["metric"] and std["value"] and std["period"]:
         kind = _period_kind(std["period"])
         prev = next((r for r in store.q(
-            "SELECT value, period FROM records WHERE entity = ? AND metric = ? AND IFNULL(commodity,'') = ? "
+            "SELECT value, period FROM records WHERE entity = ? AND metric = ? AND COALESCE(commodity,'') = ? "
             "AND status IN ('published','history','approved') ORDER BY period DESC",
             (entity, std["metric"], std["commodity"] or ""),
         ) if _period_kind(r["period"]) == kind and r["period"] < std["period"]), None)
@@ -560,7 +560,7 @@ def _period_kind(p):
 def dedupe(entity, std):
     """Returns ('new'|'duplicate'|'conflict', existing_row)."""
     row = store.one(
-        "SELECT id, value, doc_id FROM records WHERE entity = ? AND metric = ? AND IFNULL(commodity,'') = ? "
+        "SELECT id, value, doc_id FROM records WHERE entity = ? AND metric = ? AND COALESCE(commodity,'') = ? "
         "AND period = ? AND status NOT IN ('rejected','duplicate') ORDER BY id LIMIT 1",
         (entity, std["metric"], std["commodity"] or "", std["period"]),
     )
