@@ -3,7 +3,7 @@
 BuilderSpace 2026 / DevFest Islamabad. Problem statement PS-13 from S&P Global.
 
 **Live demo:** https://ps13-flowagent.vercel.app (click **Run sample batch**)  
-**Demo video (2:36):** [video/FlowAgent-Demo-Video.mp4](video/FlowAgent-Demo-Video.mp4)
+**Demo video (2:47, captioned):** [video/FlowAgent-Demo-Video.mp4](video/FlowAgent-Demo-Video.mp4) · subtitles: [.srt](video/FlowAgent-Demo-Video.srt)
 **Stack:** Python · FastAPI · Gemini (google-genai, AI Studio or Vertex AI) · Neon Postgres / SQLite · vanilla-JS dashboard · Vercel / Cloud Run
 
 FlowAgent takes in company filings (annual and quarterly reports, press releases, technical reports, ownership notices). It runs them through

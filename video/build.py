@@ -1,5 +1,5 @@
 """Build the FlowAgent submission video (1920x1080, H.264/AAC, < 3 min) from video/shots + Windows narration."""
-import json, os, subprocess, sys, wave
+import json, os, re, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS, TMP = os.path.join(HERE, "shots"), os.path.join(HERE, "build")
 os.makedirs(TMP, exist_ok=True)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(HERE)), "FlowAgent-Demo-Video.mp4")
-W, H, SR = 1920, 1080, 22050
+W, H, SR = 1920, 1080, 24000
 META = json.load(open(os.path.join(SHOTS, "meta.json")))
 ST = META["_stats"]
 F = lambda n, s: ImageFont.truetype(os.path.join(r"C:\Windows\Fonts", n), s)
@@ -20,7 +20,7 @@ SCENES = [
     dict(id="title", slide="title",
          say="Analysts who process company filings still copy numbers by hand, through six manual steps. FlowAgent automates that entire workflow with a team of Gemini agents, and asks a human only when it truly has to."),
     dict(id="arch", slide="arch",
-         say="Every filing flows through nine stages: intake, classify, split entities, extract, transform, validate, de-duplicate, system entry, and approval routing. Gemini does the reading. Deterministic tools do the maths: unit and currency conversion, period rules, and history checks, so every number can be audited."),
+         say="Every filing flows through nine stages: intake, classify, split entities, extract, transform, validate, deduplicate, system entry, and approval routing. Gemini does the reading. Deterministic tools do the maths: unit and currency conversion, period rules, and history checks, so every number can be audited."),
     dict(id="run", shots=["A_empty"] + sorted(k for k in META if k.startswith("B_run")) + ["C_kpis"], title="Live app · 12 mining filings, end to end",
          note="ps13-flowagent.vercel.app",
          say=f"This is the live app. I send twelve sample filings. The agents process all of them end to end in seconds, and {RATE} percent finish with no human touch."),
@@ -29,7 +29,7 @@ SCENES = [
     dict(id="split", shots=["D_split"], title="Multi-entity filings · one track per company", note="Group annual report → separate copper and cobalt records",
          say="A group annual report is split into one track per subsidiary, so copper and cobalt land under the right company."),
     dict(id="selfcorr", shots=["D_selfcorr"], title="Self-correction loop", note="Validator rejects “PMC” → feedback → extractor fixes it on retry",
-         say="The agents check their own work. Here the extractor returned company jargon, P M C. The validator rejected it, sent feedback, and the retry fixed it. Every value must also match a quote in the source, so hallucinated numbers are caught."),
+         say="The agents check their own work. Here the extractor returned company jargon, PMC. The validator rejected it, sent feedback, and the retry fixed it. Every value must also match a quote in the source, so hallucinated numbers are caught."),
     dict(id="convert", shots=["D_convert"], title="Deterministic transform tools", note="A$ → US$ · kt → t · periods normalised · every step in the audit trail",
          say="Australian dollars become US dollars and kilotonnes become tonnes, and each conversion is written to the audit trail."),
     dict(id="dup", shots=["D_dup"], title="Duplicate detection", note="A re-lodged report is caught before it enters the system of record",
@@ -41,20 +41,56 @@ SCENES = [
     dict(id="metrics", shots=["F_final"], title="Measured live", note=f"{RATE}% straight-through · noise filtered · self-corrections · analyst hours saved",
          say="Everything is measured live: the automation rate, noise filtered, self-corrections, throughput, and analyst hours saved against an eighteen minute manual baseline. Clean records export from the system of record."),
     dict(id="scale", slide="scale",
-         say="It is built to scale. Stateless serverless functions on Vercel share one Neon Postgres database, and a locked queue hands each document to exactly one worker. Gemini responses are cached, with automatic model fallback. The same container runs on Google Cloud Run with Vertex AI, and each stage maps to Pub Sub, Workflows, and BigQuery for production."),
+         say="It is built to scale. Stateless serverless functions on Vercel share one Neon Postgres database, and a locked queue hands each document to exactly one worker. Gemini responses are cached, with automatic model fallback. The same container runs on Google Cloud Run with Vertex AI, and each stage maps to Pub/Sub, Workflows, and BigQuery for production."),
     dict(id="end", slide="end",
          say="What is new: agents that verify each other, ground every number in its source, and learn from analysts. FlowAgent. Try it live now."),
 ]
 
 
+VOICE = "en-US-JennyNeural"
+
+
 def tts():
-    ps = ["Add-Type -AssemblyName System.Speech", "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer",
-          "$s.SelectVoice('Microsoft Zira Desktop')", "$s.Rate = 1"]
-    for sc in SCENES:
-        p = os.path.join(TMP, sc["id"] + ".wav")
-        ps += [f"$s.SetOutputToWaveFile('{p}')", "$s.Speak('" + sc["say"].replace("'", "''") + "')"]
-    ps.append("$s.Dispose()")
-    subprocess.run(["powershell", "-NoProfile", "-Command", "; ".join(ps)], check=True)
+    import asyncio, edge_tts
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+
+    async def one(sc):
+        mp3 = os.path.join(TMP, sc["id"] + ".mp3")
+        await edge_tts.Communicate(sc["say"], VOICE, rate="+4%").save(mp3)
+        subprocess.run([ff, "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", str(SR),
+                        os.path.join(TMP, sc["id"] + ".wav")], check=True)
+
+    async def run():
+        await asyncio.gather(*(one(sc) for sc in SCENES))
+    asyncio.run(run())
+
+
+def chunks(text, limit=78):
+    """Split narration into caption lines of at most ~limit characters."""
+    out = []
+    for sent in re.split(r"(?<=[.!?:])\s+", text.strip()):
+        while len(sent) > limit:
+            cut = max((m.end() for m in re.finditer(r"[,;]\s", sent[:limit + 1])), default=0)
+            if cut < limit * 0.4:
+                cut = sent.rfind(" ", 0, limit) + 1
+            out.append(sent[:cut].strip()); sent = sent[cut:].strip()
+        if sent:
+            out.append(sent)
+    return out
+
+
+def caption(im, text, slide):
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    font = F("seguisb.ttf", 42)
+    tw = d.textlength(text, font=font)
+    y = H - 100 if slide else H - 120 - 92
+    d.rounded_rectangle([(W - tw) / 2 - 28, y - 10, (W + tw) / 2 + 28, y + 62], 14, fill=(0, 0, 0, 200))
+    d.text(((W - tw) / 2, y), text, font=font, fill=(255, 255, 255, 255))
+    return Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+
+
+def srt_time(t):
+    ms = int(round(t * 1000)); return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
 def wav(p):
@@ -118,7 +154,7 @@ def slide(kind):
             d.text((x + 50, 260), h, font=F("segoeuib.ttf", 50), fill=c)
             for j, it in enumerate(items):
                 d.text((x + 50, 380 + j * 100), "•  " + it, font=F("seguisb.ttf", 38), fill=INK)
-        text_center(d, 950, "Measured: automation rate · throughput · error/escalation rate · time saved per document", F("segoeui.ttf", 34), MUTED)
+        text_center(d, 912, "Measured: automation rate · throughput · error/escalation rate · time saved per document", F("segoeui.ttf", 34), MUTED)
     elif kind == "end":
         text_center(d, 220, "FlowAgent", F("segoeuib.ttf", 140), INK)
         text_center(d, 420, "Agents that verify each other, ground every number in its source,", F("seguisb.ttf", 44), BLUE)
@@ -143,30 +179,51 @@ def app_frame(name, title, note):
 
 def main():
     tts()
-    lines, audio, total = [], [], 0.0
+    lines, audio, srt, total = [], [], [], 0.0
+    LEAD = 0.25
     for sc in SCENES:
         v = wav(os.path.join(TMP, sc["id"] + ".wav"))
-        dur = len(v) / SR + 0.7
-        audio.append(np.concatenate([np.zeros(int(0.25 * SR)), v, np.zeros(int((dur - len(v) / SR - 0.25) * SR))]))
-        if "slide" in sc:
-            frames = [slide(sc["slide"])]
-            times = [dur]
+        vdur = len(v) / SR
+        dur = vdur + 0.7
+        audio.append(np.concatenate([np.zeros(int(LEAD * SR)), v, np.zeros(int((dur - vdur - LEAD) * SR))]))
+        is_slide = "slide" in sc
+        if is_slide:
+            bases, btimes = [slide(sc["slide"])], [0.0]
         else:
             shots = sc["shots"]
-            frames = [app_frame(n, sc["title"], sc["note"]) for n in shots]
-            if sc["id"] == "run" and len(shots) > 2:  # quick flick through the live run, hold the end
+            bases = [app_frame(n, sc["title"], sc["note"]) for n in shots]
+            if sc["id"] == "run" and len(shots) > 2:
                 first, last = 2.2, max(dur * 0.45, 3)
                 mid = (dur - first - last) / max(1, len(shots) - 2)
-                times = [first] + [mid] * (len(shots) - 2) + [last]
+                ts = [first] + [mid] * (len(shots) - 2) + [last]
             else:
-                times = [dur / len(shots)] * len(shots)
-        for k, (fr, t) in enumerate(zip(frames, times)):
+                ts = [dur / len(shots)] * len(shots)
+            btimes = list(np.cumsum([0] + ts[:-1]))
+        # captions timed by character share of the spoken audio
+        caps = chunks(sc["say"]); n = sum(len(c) for c in caps); ctimes = []; t = LEAD
+        for c in caps:
+            ctimes.append(t); d_ = vdur * len(c) / n
+            srt.append((total + t, total + t + d_, c)); t += d_
+        cuts = sorted(set([0.0] + btimes + ctimes + [dur]))
+        cuts = [c for c in cuts if c <= dur]
+        for k in range(len(cuts) - 1):
+            a, b = cuts[k], cuts[k + 1]
+            if b - a < 0.04:
+                continue
+            bi = max(i for i, x in enumerate(btimes) if x <= a + 1e-6)
+            ci = [i for i, x in enumerate(ctimes) if x <= a + 1e-6]
+            fr = bases[bi]
+            if ci and a < LEAD + vdur:
+                fr = caption(fr, caps[ci[-1]], is_slide)
             p = os.path.join(TMP, f"{sc['id']}_{k}.png"); fr.save(p)
-            lines += [f"file '{p.replace(os.sep, '/')}'", f"duration {t:.3f}"]
+            lines += [f"file '{p.replace(os.sep, '/')}'", f"duration {b - a:.3f}"]
         total += dur
         print(f"{sc['id']:9s} {dur:5.1f}s  (total {total:5.1f}s)")
-    lines.append(lines[-2])  # concat demuxer needs the last file repeated
+    lines.append(lines[-2])
     open(os.path.join(TMP, "list.txt"), "w").write("\n".join(lines))
+    with open(os.path.splitext(OUT)[0] + ".srt", "w", encoding="utf-8") as f:
+        for i, (a, b, c) in enumerate(srt, 1):
+            f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{c}\n\n")
     a = np.concatenate(audio); a = (a / max(1, np.abs(a).max()) * 0.9 * 32767).astype(np.int16)
     with wave.open(os.path.join(TMP, "voice.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(a.tobytes())
