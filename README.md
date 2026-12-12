@@ -1,6 +1,6 @@
 # FlowAgent: end-to-end workflow automation agent (PS-13)
 
-BuilderSpace 2026 / DevFest Islamabad. Problem statement PS-13 from S&P Global.
+BuilderSpace 2026 / DevFest Islamabad. Problem statement PS-13 from S&P Global. Built by **Team Wyrd**.
 
 **Live demo:** https://ps13-flowagent.vercel.app (click **Run sample batch**)  
 **Demo video (2:47, captioned):** [video/FlowAgent-Demo-Video.mp4](video/FlowAgent-Demo-Video.mp4) · subtitles: [.srt](video/FlowAgent-Demo-Video.srt)
@@ -63,9 +63,14 @@ flowchart LR
 
 ## Team
 
-| Member | Role | Contributions |
-|---|---|---|
-| _Name_ | _Role_ | _Contributions_ |
+**Team Wyrd**
+
+| # | Member | Role | Contributions |
+|---|---|---|---|
+| 1 | Mansoor Rehman | _Role_ | _Contributions_ |
+| 2 | Munsif Ali Misri | _Role_ | _Contributions_ |
+| 3 | Shuja Haider | _Role_ | _Contributions_ |
+| 4 | Salman Khan | _Role_ | _Contributions_ |
 
 ## Why it's agentic (not one LLM call)
 
