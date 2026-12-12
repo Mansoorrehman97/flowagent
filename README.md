@@ -10,6 +10,63 @@ FlowAgent takes in company filings (annual and quarterly reports, press releases
 **intake → classify → split entities → extract → transform → validate → dedupe → system entry → approval routing**,
 and keeps an audit trail of every step. A filing only goes to a human when the agent can't settle a problem on its own.
 
+## Submission checklist (BuilderSpace 2026)
+
+| Requirement | Where |
+|---|---|
+| Working product + live URL | https://ps13-flowagent.vercel.app |
+| GitHub repo with complete source | this repository |
+| Google Stitch design | `docs/stitch/` (screenshot) · link: _add Stitch project link_ |
+| Google AI Studio / Antigravity evidence | [Google technologies](#google-technologies-used) · `docs/evidence/` |
+| 2–3 min demo video | [video/FlowAgent-Demo-Video.mp4](video/FlowAgent-Demo-Video.mp4) (2:47) |
+| LinkedIn announcement | _add LinkedIn post URL_ |
+| Technical documentation | this README: overview, [stack](#technology-stack), [architecture](#architecture), [setup](#run-locally) |
+| Team details + contributions | [Team](#team) |
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| AI agents | **Google Gemini** via the `google-genai` SDK (key from **Google AI Studio**, or **Vertex AI** on Google Cloud): classification, entity detection, grounded extraction, OCR of scanned PDFs/images |
+| Backend | Python 3.12, FastAPI, Uvicorn |
+| Database | Neon Postgres (hosted), SQLite (local); tables for documents, audit events, records, feedback, aliases, LLM cache |
+| Parsing | pypdf, python-docx, Gemini vision OCR |
+| Frontend | Single-page dashboard (HTML/CSS/vanilla JS), keyboard and screen-reader accessible |
+| Hosting | Vercel serverless (live); Dockerfile for **Google Cloud Run** with Pub/Sub push intake |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Analyst dashboard] -->|upload / CSV / samples| API[FastAPI]
+  GCS[GCS bucket → Pub/Sub push] --> API
+  API --> Q[(Postgres queue<br/>FOR UPDATE SKIP LOCKED)]
+  Q --> S{Supervisor}
+  S --> I[Intake + OCR] --> C[Classify<br/>Gemini] --> SP[Split entities<br/>Gemini] --> X[Extract + source quotes<br/>Gemini]
+  X --> T[Transform<br/>units · FX · periods] --> V[Validate<br/>rules · history · grounding]
+  V -- feedback, retry --> X
+  V --> D[Dedupe] --> E[System of record] --> R{Route}
+  R -->|confident| OK[Auto-approved]
+  R -->|noise| AR[Archived]
+  R -->|low confidence / implausible| HR[Human review]
+  HR -->|corrections| L[(Aliases + few-shot<br/>learning)] --> C
+  S -.-> A[(Audit trail)]
+```
+
+## Google technologies used
+
+- **Gemini API (Google AI Studio):** the app's API key was created in Google AI Studio, and prompts and JSON schemas were tested there. Gemini does the reasoning steps: classification and entity detection in one call, grounded extraction (every value must quote the source), self-correction retries driven by validator feedback, and OCR of scanned documents. Code: `app/llm.py`, `app/agents.py`.
+- **Model fallback across Gemini models:** `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → …, with a response cache so the free tier lasts. The live audit trail shows which model handled each step.
+- **Vertex AI / Google Cloud Run:** set `GOOGLE_GENAI_USE_VERTEXAI=true` to run the same code on Vertex AI. The Dockerfile deploys to Cloud Run, and `/pubsub/push` accepts GCS → Pub/Sub event-driven intake.
+- **Production path:** Pub/Sub per stage, Cloud Workflows, Firestore + BigQuery, Document AI (see below).
+- Evidence screenshots (AI Studio key/project, Stitch design, Antigravity session if used) go in `docs/evidence/`.
+
+## Team
+
+| Member | Role | Contributions |
+|---|---|---|
+| _Name_ | _Role_ | _Contributions_ |
+
 ## Why it's agentic (not one LLM call)
 
 | Behaviour | Where |

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlowAgent · Document Workflow Automation</title>
 <style>
+:focus-visible{outline:3px solid #f2a93b;outline-offset:2px}
+#docs tr{cursor:pointer}
   :root {
     --bg: #0f1420; --panel: #171e2e; --panel2: #1e2739; --line: #2a3550; --text: #e6ebf5; --muted: #8d99b3;
     --blue: #4c8dff; --green: #2fbf71; --amber: #f2a93b; --red: #ef5a5a; --violet: #9b7bff; --grey: #66728c;
@@ -88,19 +90,19 @@
   <span class="mode" id="mode">…</span>
 </header>
 <main>
-  <div class="toolbar">
+  <div class="toolbar" role="toolbar" aria-label="Actions">
     <button class="primary" onclick="post('/api/samples')">▶ Run sample batch (12 filings)</button>
     <button onclick="post('/api/samples?batch=later')">▶ Send next quarter's filing</button>
-    <label><button onclick="document.getElementById('f').click()">⬆ Upload PDF / DOCX / image</button></label>
-    <input type="file" id="f" multiple hidden onchange="upload(this.files)">
+    <button onclick="document.getElementById('f').click()">⬆ Upload PDF / DOCX / image</button>
+    <input type="file" id="f" multiple hidden aria-label="Upload filings" onchange="upload(this.files)">
     <button onclick="document.getElementById('csv').click()">⬆ Import dataset CSV</button>
-    <input type="file" id="csv" accept=".csv" hidden onchange="importCsv(this.files[0])">
+    <input type="file" id="csv" accept=".csv" hidden aria-label="Import dataset CSV" onchange="importCsv(this.files[0])">
     <span class="spacer"></span>
-    <a href="/api/records?format=csv"><button>⬇ Export system of record</button></a>
+    <button onclick="location.href='/api/records?format=csv'">⬇ Export system of record</button>
     <button class="bad" onclick="if(confirm('Wipe all documents and learned feedback?')) post('/api/reset')">Reset</button>
   </div>
 
-  <section class="kpis" id="kpis"></section>
+  <section class="kpis" id="kpis" aria-label="Key metrics"></section>
 
   <section class="card">
     <h2>Live pipeline <span class="small muted" id="flight"></span></h2>
@@ -112,12 +114,12 @@
   <section class="grid2">
     <div class="card">
       <h2>Documents</h2>
-      <table>
-        <thead><tr><th>#</th><th>Document</th><th>Type</th><th>Prio</th><th>Entities</th><th>Stage / outcome</th></tr></thead>
+      <table aria-label="Processed documents, select one to open its audit trail">
+        <thead><tr><th scope="col">#</th><th>Document</th><th>Type</th><th>Prio</th><th>Entities</th><th>Stage / outcome</th></tr></thead>
         <tbody id="docs"></tbody>
       </table>
     </div>
-    <div class="card" id="detail"><div class="detail-empty">Select a document to see its audit trail, extracted records and review controls.</div></div>
+    <div class="card" id="detail" aria-live="polite"><div class="detail-empty">Select a document to see its audit trail, extracted records and review controls.</div></div>
   </section>
 
   <section class="card">
@@ -166,7 +168,7 @@ async function importCsv(file) {
 }
 
 function toast(msg) {
-  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
 }
 function kpi(l, v, s) { return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||""}</div></div>`; }
@@ -198,7 +200,7 @@ async function refresh() {
   const docSig = JSON.stringify([selected, docs]);
   if (docSig !== lastDocs) { lastDocs = docSig; $("docs").innerHTML = docs.map(d => {
     const out = d.status === "done" ? `<span class="chip c-${d.decision}">${(d.decision||"").replace("_"," ")}</span>` : `<span class="chip c-processing">${d.stage}…</span>`;
-    return `<tr class="${d.id === selected ? "sel" : ""}" onclick="select(${d.id})">
+    return `<tr class="${d.id === selected ? "sel" : ""}" tabindex="0" aria-selected="${d.id === selected}" onclick="select(${d.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();select(${d.id})}">
       <td class="muted">${d.id}</td>
       <td>${esc(d.filename)}${d.retries ? ` <span class="learn" title="self-corrections">↻${d.retries}</span>` : ""}${d.human_touched ? ` <span class="small muted">👤</span>` : ""}</td>
       <td class="small">${esc((d.doc_type||"").replace(/_/g," "))}</td>
