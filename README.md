@@ -56,7 +56,7 @@ On demo day, Cloud Run + Vertex AI (paid from the $5 credits) avoids the free-ti
 
 ## Hosted on Vercel
 
-`vercel.json` routes everything to `api/index.py` (the FastAPI app). Vercel functions have no background worker, so in serverless mode the dashboard drives the queue: it calls `POST /api/process-next`, and each call processes one document within the request. Set `GEMINI_API_KEY` in the Vercel project's Environment Variables. Without it, the hosted app runs the offline agents.
+Live at **https://ps13-flowagent.vercel.app**. Vercel's FastAPI preset serves `app/main.py` directly (no `vercel.json` needed), and every push to `main` redeploys it. Vercel functions have no background worker, so in serverless mode the dashboard drives the queue: it calls `POST /api/process-next`, and each call processes one document within the request. Set `GEMINI_API_KEY` in the Vercel project's Environment Variables. Without it, the hosted app runs the offline agents.
 
 Limits of the Vercel MVP:
 - State lives in SQLite under `/tmp` on one function instance. A cold start (after idle time, or a new deploy) begins with an empty dashboard. Just click **Run sample batch** again.
