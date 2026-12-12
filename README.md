@@ -65,12 +65,14 @@ flowchart LR
 
 **Team Wyrd**
 
-| # | Member | Role | Contributions |
-|---|---|---|---|
-| 1 | Mansoor Rehman | _Role_ | _Contributions_ |
-| 2 | Munsif Ali Misri | _Role_ | _Contributions_ |
-| 3 | Shuja Hussain | _Role_ | _Contributions_ |
-| 4 | Salman Khan | _Role_ | _Contributions_ |
+| # | Member |
+|---|---|
+| 1 | Mansoor Rehman |
+| 2 | Munsif Ali Misri |
+| 3 | Shuja Hussain |
+| 4 | Salman Khan |
+
+**Contributions:** the team worked together on every part of FlowAgent: problem analysis, agent pipeline and Gemini integration, backend and database, dashboard UI/UX, Google Stitch design, deployment, documentation and the demo video. There were no fixed roles; all four members contributed across the whole project.
 
 ## Why it's agentic (not one LLM call)
 
